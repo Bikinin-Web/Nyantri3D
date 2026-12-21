@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>DUNIA PONDOK PESANTREN JUNUDURRAHMAN</title>
+<!-- FILE: index.html — sisipkan tepat setelah baris <title>…</title> di <head>
+     (menghilangkan 404 favicon.ico) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%8C%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -405,6 +408,9 @@ function roofPelana(w,d,h,y,parent){ const g=new THREE.Group(); g.position.y=y; 
   const s1=mesh(GEO.box,M_GENTENG,w*.62,.22,d+1.2,-w*.24,h*.5,0,g); s1.rotation.z=.5;
   const s2=mesh(GEO.box,M_GENTENG,w*.62,.22,d+1.2,w*.24,h*.5,0,g); s2.rotation.z=-.5;
   mesh(GEO.box,M_GENTENG2,w*.1,.2,d+1.3,0,h*.98,0,g); return g; }
+/* FILE: index.html — GANTI SELURUH fungsi walls() lama dengan versi ini.
+   Versi lama tidak mengembalikan nilai, sehingga ekspresi `.position` pada
+   cabang asrama/rumah_kyai melempar TypeError saat membangun dunia. */
 function walls(w,d,h,doors,parent,m=M_KREM){ const t=.25;
   const seg=(sx,sz,x,z)=>solidBox(sx,h,sz,x,h/2,z,m,parent);
   const dw=2.4;
@@ -413,6 +419,7 @@ function walls(w,d,h,doors,parent,m=M_KREM){ const t=.25;
   if(doors.includes('E')){ seg(t,(d-dw)/2,w/2,-(d+dw)/4); seg(t,(d-dw)/2,w/2,(d+dw)/4); } else seg(t,d,w/2,0);
   if(doors.includes('W')){ seg(t,(d-dw)/2,-w/2,-(d+dw)/4); seg(t,(d-dw)/2,-w/2,(d+dw)/4); } else seg(t,d,-w/2,0);
   decoBox(w,.15,d,0,.07,0,M_LANTAI,parent);
+  return parent;
 }
 function windowRow(w,d,h,parent){ for(let i=-1;i<=1;i++){ decoBox(1.2,1.1,.1,i*w*.28,h*.55,d/2+.14,M_KACA,parent); decoBox(1.2,1.1,.1,i*w*.28,h*.55,-d/2-.14,M_KACA,parent);} }
 function bed(x,z,parent){ solidBox(1,.35,2,x,.25,z,M_KAYU,parent); mesh(GEO.box,mat(0xf5f0e0),.9,.14,1.8,x,.5,z,parent); mesh(GEO.box,mat(0x2e6b4f),.9,.1,.5,x,.6,z-.65,parent); }
@@ -420,6 +427,9 @@ function chair(x,z,parent,ry=0){ const g=new THREE.Group(); g.position.set(x,0,z
 function table(x,z,w,d,parent){ solidBox(w,.1,d,x,.75,z,M_KAYU,parent); [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>decoBox(.08,.7,.08,x+a*(w/2-.1),.35,z+b*(d/2-.1),M_KAYU2,parent)); }
 function board(x,z,parent){ solidBox(2.4,1.3,.1,x,1.5,z,mat(0x22423a),parent); decoBox(2.6,.1,.14,x,2.2,z,M_KAYU,parent); }
 function shelf(x,z,parent){ solidBox(1.6,2,.4,x,1,z,M_KAYU,parent); for(let i=0;i<4;i++)for(let j=0;j<5;j++)decoBox(.22,.3,.3,x-.6+j*.3,.4+i*.45,z,mat([0xa4553a,0x2e6b4f,0x3d8fd1,0xe0a83c][(i+j)%4]),parent); }
+/* FILE: index.html — GANTI SELURUH fungsi buildBuilding() lama dengan versi ini.
+   Menghapus ekspresi rusak `.position?0:0` dan dinding ganda pada asrama,
+   mempertahankan seluruh geometri, interior, collision, dan papan nama. */
 function buildBuilding(b){
   const g=new THREE.Group(); const P=b.position; g.position.set(P.x,P.y||0,P.z); g.rotation.y=(b.rotation||0)*Math.PI/180; scene.add(g);
   const S=b.size,w=S.w,d=S.d,h=S.h; const code=b.code;
@@ -428,35 +438,34 @@ function buildBuilding(b){
   if(code==='masjid'){
     walls(w,d,4.5,['S','E','W'],g,M_PUTIH);
     decoBox(w-.6,.12,d-.6,0,.14,0,M_KARPET,g);
-    const drum=mesh(GEO.cyl,M_PUTIH,w*.3,1.4,w*.3,0,5.2,0,g);
+    mesh(GEO.cyl,M_PUTIH,w*.3,1.4,w*.3,0,5.2,0,g);
     const dome=mesh(GEO.sph,mat(0xb9a98f,{metalness:.35,roughness:.4}),w*.3,w*.26,w*.3,0,6.2,0,g); dome.scale.y=w*.26;
     mesh(GEO.cone,M_EMAS,.4,1.2,.4,0,6.2+w*.26+.5,0,g); mesh(GEO.sph,M_EMAS,.28,.28,.28,0,6.2+w*.26+1.2,0,g);
     roofPyramid(w+1.5,d+1.5,1.6,4.5,g);
-    for(let i=-1;i<=1;i++){ const arch=mesh(GEO.cyl,M_KAYU,.16,3,.16,i*4,1.5,d/2-.4,g); }
-    solidBox(1.4,2.2,.4,0,1.1,-d/2+1,M_EMAS,g); // mihrab
-    decoBox(2,.9,.5,0,.45,-d/2+1.6,M_KAYU,g); // mimbar
+    for(let i=-1;i<=1;i++){ mesh(GEO.cyl,M_KAYU,.16,3,.16,i*4,1.5,d/2-.4,g); }
+    solidBox(1.4,2.2,.4,0,1.1,-d/2+1,M_EMAS,g);
+    decoBox(2,.9,.5,0,.45,-d/2+1.6,M_KAYU,g);
     for(let r=0;r<4;r++)decoBox(w-3,.02,.5,0,.16,-d/2+3+r*2.4,mat(0x245c44),g);
-    solidBox(4,.5,2,-w/2-3,.25,d/2-2,M_ABU,g); // tempat wudhu
+    solidBox(4,.5,2,-w/2-3,.25,d/2-2,M_ABU,g);
     for(let i=0;i<3;i++){ mesh(GEO.cyl,M_KACA,.25,.5,.25,-w/2-4+i*1.2,.75,d/2-2,g); }
     addSign('MASJID',3.6);
   } else if(code==='asrama'){
     walls(w,d,3.2,['S','E'],g,M_PUTIH); windowRow(w,d,3.2,g);
-    decoBox(w,.2,d,0,3.3,0,M_LANTAI,g); G.colliders.push({minX:P.x-w/2,maxX:P.x+w/2,minZ:P.z-d/2,maxZ:P.z+d/2,minY:3.2,maxY:3.4,step:false,floor:true});
-    walls(w,d,3.2,['S'],g,M_PUTIH).position?0:0;
+    decoBox(w,.2,d,0,3.3,0,M_LANTAI,g);
+    G.colliders.push({minX:P.x-w/2,maxX:P.x+w/2,minZ:P.z-d/2,maxZ:P.z+d/2,minY:3.2,maxY:3.4,step:false,floor:true});
     const up=new THREE.Group(); up.position.y=3.4; g.add(up);
     walls(w,d,3,['S'],up,M_PUTIH); roofPelana(w+1,d+1,1.6,3,up);
     for(let i=0;i<8;i++)solidBox(1.2,.4*(i+1),.5,-w/2+1.5,.2*(i+1),d/2-1.5-i*.55,M_ABU,g);
     for(let i=0;i<4;i++){ bed(-w/2+2+i*3,-d/2+2,g); bed(-w/2+2+i*3,d/2-2.4,g); }
     for(let i=0;i<4;i++){ bed(-w/2+2+i*3,-d/2+2,up); }
     shelf(w/2-1.2,0,g); addSign('ASRAMA SANTRI',2.6);
-    const bal=decoBox(w,.9,.12,0,3.9,d/2+.4,M_PUTIH,g);
+    decoBox(w,.9,.12,0,3.9,d/2+.4,M_PUTIH,g);
   } else if(code==='rumah_kyai'||code==='gazebo'||code==='kelas_terbuka'||code==='dapur'||code==='kantin'){
-    const open=(code!=='rumah_kyai');
     const pil=Math.max(4,Math.round(w/3));
     for(let i=0;i<=pil;i++){ const x=-w/2+i*(w/pil); solidBox(.3,h,.3,x,h/2,d/2,M_KAYU,g); solidBox(.3,h,.3,x,h/2,-d/2,M_KAYU,g); }
     decoBox(w,.15,d,0,.1,0,M_LANTAI,g);
     roofPyramid(w+2,d+2,2.2,h,g,code==='rumah_kyai'?M_GENTENG2:M_GENTENG);
-    if(code==='rumah_kyai'){ walls(w*.6,d*.7,h,['S'],g,M_KREM).position?0:0; g.children[g.children.length-1]; const inner=new THREE.Group(); inner.position.set(0,0,-d*.1); g.add(inner); walls(w*.6,d*.7,h,['S'],inner,M_KREM); bed(0,-d*.25,inner); shelf(w*.25,-d*.2,inner); chair(-1.5,d*.2,g); chair(1.5,d*.2,g,Math.PI); table(0,d*.2,1.4,.8,g); addSign('RUMAH KYAI',h-.4); }
+    if(code==='rumah_kyai'){ const inner=new THREE.Group(); inner.position.set(0,0,-d*.1); g.add(inner); walls(w*.6,d*.7,h,['S'],inner,M_KREM); bed(0,-d*.25,inner); shelf(w*.25,-d*.2,inner); chair(-1.5,d*.2,g); chair(1.5,d*.2,g,Math.PI); table(0,d*.2,1.4,.8,g); addSign('RUMAH KYAI',h-.4); }
     if(code==='kelas_terbuka'){ for(let r=0;r<2;r++)for(let c=0;c<3;c++)chair(-3+c*3,-1+r*2.4,g); board(0,-d/2+.4,g); addSign('KELAS TERBUKA',h-.4); }
     if(code==='dapur'){ solidBox(4,1,1.2,-w/4,.5,0,M_ABU,g); solidBox(3,.9,1,w/4,.45,-d/4,M_KAYU,g); table(w/4,d/4,3,1.2,g); for(let i=0;i<3;i++)mesh(GEO.cyl,mat(0x555555),.4,.5,.4,-w/4-1+i*1.2,1.25,0,g); addSign('DAPUR UMUM',h-.4); }
     if(code==='kantin'){ solidBox(4,1.1,1,0,.55,-d/4,M_KAYU,g); shelf(-w/2+1,-d/4,g); table(-2,d/4,1.6,1,g); table(2,d/4,1.6,1,g); chair(-2,d/4+1,g); chair(2,d/4+1,g); addSign('KANTIN',h-.4); }
@@ -486,7 +495,7 @@ function buildBuilding(b){
   } else if(code==='taman'){
     decoBox(w,.06,d,0,.03,0,mat(0x5a7a42),g);
     for(let i=0;i<6;i++)for(let j=0;j<4;j++){ mesh(GEO.cone,mat(0x3f8f43),.4,.7,.4,-w/2+2+i*2,.35,-d/2+2+j*2.4,g,false); }
-    solidBox(2,.6,1,w/2-2,.3,d/2-2,M_KAYU2,g); // kompos
+    solidBox(2,.6,1,w/2-2,.3,d/2-2,M_KAYU2,g);
   } else { walls(w,d,h,['S'],g,M_KREM); roofPyramid(w+1,d+1,1.2,h,g); }
   G.buildings.push({data:b,group:g});
 }
