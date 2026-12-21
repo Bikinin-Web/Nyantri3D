@@ -10,15 +10,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
 <!--
   ============================================================================
-  PESANTREN VIRTUAL — FRONTEND (GitHub Pages) · v1.2 FIX "THREE is not defined"
+  PESANTREN VIRTUAL — FRONTEND (hosting: GitHub Pages / statis mana pun)
   ============================================================================
-  Penyebab error sebelumnya: objek THREE dibuat di top-level sebelum CDN siap.
-  Sekarang SEMUA inisialisasi THREE dilakukan setelah loadThree() selesai.
+  1. Deploy Code.gs (backend yang sudah diberikan) sebagai Web App:
+     Execute as: Me  ·  Who has access: ANYONE  → salin URL yang berakhiran /exec
+  2. Tempel URL itu di konstanta BACKEND_URL di dalam <script> paling bawah.
+  3. Push file ini sebagai index.html ke repo GitHub → Settings → Pages → aktifkan.
+  Selesai: semua pengunjung GitHub Pages berada dalam SATU dunia yang sama.
 
-  1. Deploy Code.gs sebagai Web App: Execute as Me · Access ANYONE → URL /exec
-  2. Tempel URL di BACKEND_URL (bawah) → push sebagai index.html → GitHub Pages.
-  Tanpa backend → Mode Lokal dengan bot santri (tetap bisa dijelajahi).
-  Tes tanpa edit: ?api=https://script.google.com/macros/s/XXXX/exec
+  Tanpa backend / backend belum diisi → dunia tetap jalan dalam Mode Lokal
+  (dijelajahi bersama bot santri). Bisa juga tes tanpa edit file:
+  https://user.github.io/repo/?api=https://script.google.com/macros/s/XXXX/exec
   ============================================================================
 -->
 <style>
@@ -27,7 +29,7 @@
   --green:#2f7d4f; --green2:#1d5236; --gold:#d9a441; --gold2:#f2c96b; --stone:#8b8f94; --night:#141b33;
   --danger:#c94f3d; --info:#3f7fbf; --ok:#3f9d5f; --warn:#d9a441;
   --scrim:rgba(18,22,15,.74); --scrim2:rgba(18,22,15,.55); --line:rgba(217,164,65,.35);
-  --shadow:0 12px 40px rgba(10,14,8,.45);
+  --rad:14px; --shadow:0 12px 40px rgba(10,14,8,.45);
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden}
@@ -123,7 +125,7 @@ input,select{font-family:inherit}
 #brandChip{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:9px;padding:8px 14px 8px 10px;font-weight:800;font-size:13.5px}
 #brandChip svg{width:24px;height:28px}
 #brandChip small{display:block;font-weight:600;font-size:10.5px;color:var(--gold2)}
-#zoneBanner{position:absolute;top:66px;left:14px;display:flex;align-items:center;gap:9px;padding:9px 14px;font-weight:800}
+#zoneBanner{position:absolute;top:66px;left:14px;display:flex;align-items:center;gap:9px;padding:9px 14px;font-weight:800;transition:opacity .3s}
 #zoneBanner .zi{font-size:19px}
 #zoneSafe{background:rgba(63,157,95,.3);border:1px solid var(--ok);color:#bfe8c8;font-size:10.5px;padding:3px 8px;border-radius:999px;font-weight:800}
 #topCenter{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
@@ -293,7 +295,7 @@ body.touch #mmCanvas{width:118px;height:96px}
     <div class="auth-card">
       <div class="auth-head"><h2>Gerbang Masuk</h2><p>Masuk atau daftar untuk hidup di dunia bersama</p></div>
       <div class="auth-body">
-        <button id="btnResume" class="btn btn-resume hidden" type="button">▶ Lanjutkan sesi terakhir</button>
+        <button id="btnResume" class="btn btn-resume hidden">▶ Lanjutkan sesi terakhir</button>
         <div class="tabs">
           <button id="tabLogin" class="on" type="button">Masuk</button>
           <button id="tabReg" type="button">Daftar</button>
@@ -336,10 +338,10 @@ body.touch #mmCanvas{width:118px;height:96px}
   </div>
   <div id="topRight" class="hud-in" style="animation-delay:.2s">
     <div class="hud-btns">
-      <button class="ibtn" id="btnSound" aria-label="Suara" title="Suara" type="button">🔊</button>
-      <button class="ibtn" id="btnMap" aria-label="Peta" title="Peta (M)" type="button">🗺️</button>
-      <button class="ibtn" id="btnPlayers" aria-label="Pemain" title="Pemain (Tab)" type="button">👥</button>
-      <button class="ibtn" id="btnMenu" aria-label="Menu" title="Menu (Esc)" type="button">⚙️</button>
+      <button class="ibtn" id="btnSound" aria-label="Suara" title="Suara">🔊</button>
+      <button class="ibtn" id="btnMap" aria-label="Peta" title="Peta (M)">🗺️</button>
+      <button class="ibtn" id="btnPlayers" aria-label="Pemain" title="Pemain (Tab)">👥</button>
+      <button class="ibtn" id="btnMenu" aria-label="Menu" title="Menu (Esc)">⚙️</button>
     </div>
     <div id="netBadge" class="chip off" title="Status koneksi — klik untuk sambung ulang">● Mode Lokal</div>
     <div id="mmWrap" class="chip"><canvas id="mmCanvas" width="158" height="128"></canvas><span class="north">U ▲</span></div>
@@ -348,7 +350,7 @@ body.touch #mmCanvas{width:118px;height:96px}
     <div id="chatLog"></div>
     <form id="chatForm"><input id="chatInput" maxlength="140" placeholder="Ketik pesan… (Enter)" autocomplete="off"><button id="chatSend" type="submit">➤</button></form>
   </div>
-  <button id="chatToggle" class="ibtn" aria-label="Chat" type="button">💬</button>
+  <button id="chatToggle" class="ibtn" aria-label="Chat">💬</button>
   <div id="vitals" class="hud-in" style="animation-delay:.3s">
     <div id="emoteRow">
       <button data-e="wave" title="Salam" type="button">👋<kbd>1</kbd></button>
@@ -411,7 +413,7 @@ body.touch #mmCanvas{width:118px;height:96px}
         <button class="mbtn warn" id="btnLogout" type="button">🚶 Keluar Dunia</button>
       </div></div>
       <div class="msec"><h3>🏆 Papan Peringkat</h3><div class="plist" id="lbList"></div></div>
-      <div style="font-size:11px;color:var(--ink2);text-align:center">Three.js + Google Apps Script · frontend GitHub Pages · v1.2</div>
+      <div style="font-size:11px;color:var(--ink2);text-align:center">Three.js + Google Apps Script · frontend GitHub Pages · v1.1 «Komplek Kecil»</div>
     </div>
   </div>
 </div>
@@ -458,8 +460,6 @@ body.touch #mmCanvas{width:118px;height:96px}
 'use strict';
 /* =====================================================================
    PESANTREN VIRTUAL — client dunia 3D (GitHub Pages + Apps Script)
-   PENTING: tidak ada penggunaan THREE di top-level. Semua objek THREE
-   dibuat setelah loadThree() resolves (di dalam initRenderer / boot).
 ===================================================================== */
 /* ▼▼▼ TEMPEL URL WEB APP APPS SCRIPT DI SINI (berakhiran /exec) ▼▼▼ */
 const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbwyOgXEZfyAwF2V9aRu4r8f4d7J_Rx2vT8Y3dFcTTXK_7mSVj9SBWT4etmDfDLjHbBP/exec';
@@ -510,8 +510,6 @@ let CHARS=new Map(),self=null,bots=[],ball=null,flagMesh=null,waterMesh=null,spr
 let dmgPool=[];
 let mmBase=null,mmCtx=null,mapTimer=null,playersTimer=null,pollTimer=null,moveTimer=null,botChatTimer=null;
 let keys={},joyVec={x:0,y:0},lastMovePush=0,lastPushState='',pollBusy=false,moveBusy=false;
-let _c1=null,_c2=null;                 // di-init setelah THREE siap
-let camPos=null,camTgt=null;           // di-init setelah THREE siap
 const EVENTS_SEEN=new Set();
 const selfVel={x:0,z:0};
 
@@ -589,7 +587,7 @@ const Audio={
   gol(){if(!this.ctx||!S.sound)return;[523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.blip(f,.22,.12,'triangle'),i*95));this.noiseHit(.7,1100,.08,'bandpass');}
 };
 
-/* ============================ NET ============================ */
+/* ============================ NET (HTTPS → Apps Script) ============================ */
 const Net={
   backend:false,
   detect(){this.backend=!!(API_URL||(typeof google!=='undefined'&&google.script&&google.script.run));},
@@ -621,17 +619,33 @@ const Net={
 
 /* ============================ THREE BOOT ============================ */
 function loadThree(){
-  return new Promise((res,rej)=>{
-    if(window.THREE)return res();
-    const urls=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://unpkg.com/three@0.128.0/build/three.min.js'];
-    let i=0;const next=()=>{
-      if(window.THREE)return res();
-      if(i>=urls.length)return rej(new Error('Pustaka 3D gagal dimuat. Periksa koneksi internet.'));
-      const s=document.createElement('script');s.src=urls[i++];
-      s.onload=()=>window.THREE?res():next();
-      s.onerror=next;document.head.appendChild(s);
+  return new Promise((resolve,reject)=>{
+    if(window.THREE){resolve();return;}
+    const urls=[
+      'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+      'https://unpkg.com/three@0.128.0/build/three.min.js'
+    ];
+    let index=0;
+    const tryNext=()=>{
+      if(window.THREE){resolve();return;}
+      if(index>=urls.length){reject(new Error('Pustaka 3D gagal dimuat. Periksa koneksi internet atau izinkan akses ke CDN.'));return;}
+      const script=document.createElement('script');
+      let finished=false;
+      const timer=setTimeout(()=>{
+        if(finished)return;finished=true;script.remove();tryNext();
+      },10000);
+      const finish=(ok)=>{
+        if(finished)return;finished=true;clearTimeout(timer);
+        if(ok&&window.THREE){resolve();return;}
+        script.remove();tryNext();
+      };
+      script.src=urls[index++];
+      script.async=true;
+      script.onload=()=>finish(!!window.THREE);
+      script.onerror=()=>finish(false);
+      document.head.appendChild(script);
     };
-    next();
+    tryNext();
   });
 }
 function initRenderer(){
@@ -654,8 +668,6 @@ function initRenderer(){
   sun.shadow.camera.near=10;sun.shadow.camera.far=260;sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
   scene.add(sun);scene.add(sun.target);
   moonLight=new THREE.DirectionalLight('#7f92c8',0);scene.add(moonLight);scene.add(moonLight.target);
-  _c1=new THREE.Color();_c2=new THREE.Color();
-  camPos=new THREE.Vector3(0,4,34);camTgt=new THREE.Vector3();
   addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
 }
 
@@ -905,7 +917,7 @@ function buildMasjid(){
   const arch=new THREE.Mesh(GEO.dome,MATS.white);arch.scale.set(1.55,.9,.48);arch.position.set(0,3.85,4.45);g.add(arch);
   pln(4.6,2.3,new THREE.MeshLambertMaterial({map:TEX.mosqueSign}),0,4.9,4.93,g);
   [-2.9,2.9].forEach(x=>box(.4,5.7,.5,MATS.stoneDark,x,.45+2.85,4.6,g));
-  [-1,1].forEach(s=>{box(.8,3.2,.08,MATS.door,s*1.9,2.05,4.9,g,{ry:s*1.1});solid(b,s*1.9-.4,4.6,s*1.9+.4,5.2,.45,3.6);});
+  [-1,1].forEach(s=>{const leaf=box(.8,3.2,.08,MATS.door,s*1.9,2.05,4.9,g,{ry:s*1.1});solid(b,s*1.9-.4,4.6,s*1.9+.4,5.2,.45,3.6);});
   box(12.6,.35,10.6,MATS.white,0,H+.45+.17,-1,g);
   cyl(3.6,3.7,1.3,MATS.white,0,H+.8+.65,-1,g,{seg:20});
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2;pln(.5,.7,MATS.lampGlow,Math.sin(a)*3.66,H+1.5,-1+Math.cos(a)*3.66,g,{ry:a,cast:false});}
@@ -948,7 +960,7 @@ function buildAsrama(cz,label,rot){
   wallSeg(b,1,4.5,11,4.5,F,MATS.cream,0);
   wallSeg(b,-11,4.5,11,4.5,F,MATS.cream,F);
   plat(b,-11,-4.5,11,4.5,.12);
-  box(.9,2.1,.07,MATS.door,-1.35,1.17,4.85,g,{ry:1.05});solid(b,-1.75,4.55,-.95,5.15,0,2.2);
+  const leaf=box(.9,2.1,.07,MATS.door,-1.35,1.17,4.85,g,{ry:1.05});solid(b,-1.75,4.55,-.95,5.15,0,2.2);
   for(let i=0;i<7;i++){
     const x=-9+i*3;
     [0,F].forEach(y=>{
@@ -977,7 +989,7 @@ function buildAsrama(cz,label,rot){
   }
   const slope=Math.atan2(F,run),len=Math.hypot(run,F);
   [4.68,6.12].forEach(z=>{
-    box(len,.08,.08,MATS.woodDark,xs+run/2,F/2+.95,z,g,{rz:slope});
+    const rail=box(len,.08,.08,MATS.woodDark,xs+run/2,F/2+.95,z,g,{rz:slope});
     for(let i=0;i<4;i++){const px=xs+.3+i*(run-.6)/3,py=(px-xs)/run*F;box(.07,.95,.07,MATS.woodDark,px,py+.47,z,g);}
   });
   plat(b,-11.4,4.7,-11.2,6.1,F);
@@ -1272,6 +1284,8 @@ const SKY_STOPS=[
   {h:21,sky:'#0b1026',fog:'#0b1026',sun:0,amb:.22,hemi:'#26305c'},
   {h:24,sky:'#0b1026',fog:'#0b1026',sun:0,amb:.22,hemi:'#26305c'}
 ];
+// Objek Three.js dibuat setelah loadThree() selesai, bukan saat script pertama kali dibaca.
+let _c1=null,_c2=null;
 function skyLerp(h){
   let a=SKY_STOPS[0],b=SKY_STOPS[SKY_STOPS.length-1];
   for(let i=0;i<SKY_STOPS.length-1;i++)if(h>=SKY_STOPS[i].h&&h<=SKY_STOPS[i+1].h){a=SKY_STOPS[i];b=SKY_STOPS[i+1];break;}
@@ -1336,7 +1350,6 @@ function makeTag(){
 }
 function makeChar(id,profile,isSelf=false,isBot=false){
   const g=new THREE.Group();
-  const ownGeos=[];
   const skinM=new THREE.MeshLambertMaterial({color:SKINS[profile.skin]||SKINS[1]});
   const outM=new THREE.MeshLambertMaterial({color:OUTFITS[profile.outfit]||OUTFITS[0]});
   const outD=new THREE.MeshLambertMaterial({color:new THREE.Color(OUTFITS[profile.outfit]||OUTFITS[0]).multiplyScalar(.62)});
@@ -1347,8 +1360,8 @@ function makeChar(id,profile,isSelf=false,isBot=false){
   const mkLeg=gr=>{const l=new THREE.Mesh(GEO.box,skinM);l.scale.set(.13,.55,.15);l.position.y=-.28;gr.add(l);
     const shoe=new THREE.Mesh(GEO.box,black);shoe.scale.set(.14,.09,.22);shoe.position.set(0,-.56,.03);gr.add(shoe);};
   mkLeg(parts.legL);mkLeg(parts.legR);g.add(parts.legL,parts.legR);
-  if(F){const dg=new THREE.CylinderGeometry(.2,.33,.8,10);ownGeos.push(dg);const dress=new THREE.Mesh(dg,outM);dress.position.y=.62;g.add(dress);}
-  else{const sg=new THREE.CylinderGeometry(.21,.25,.56,10);ownGeos.push(sg);const sar=new THREE.Mesh(sg,MATS.plaid);sar.position.y=.56;g.add(sar);}
+  if(F){const dress=new THREE.Mesh(new THREE.CylinderGeometry(.2,.33,.8,10),outM);dress.position.y=.62;g.add(dress);}
+  else{const sar=new THREE.Mesh(new THREE.CylinderGeometry(.21,.25,.56,10),MATS.plaid);sar.position.y=.56;g.add(sar);}
   parts.upper=new THREE.Group();g.add(parts.upper);
   const torso=new THREE.Mesh(GEO.box,outM);torso.scale.set(.46,.56,.28);torso.position.y=1.05;parts.upper.add(torso);
   if(!F){const collar=new THREE.Mesh(GEO.box,outD);collar.scale.set(.2,.1,.3);collar.position.y=1.32;parts.upper.add(collar);}
@@ -1361,15 +1374,14 @@ function makeChar(id,profile,isSelf=false,isBot=false){
   const face=new THREE.Mesh(GEO.pln,new THREE.MeshBasicMaterial({map:TEX.face,transparent:true}));face.scale.set(.24,.24,1);face.position.set(0,1.55,.172);parts.upper.add(face);
   if(F){const hij=new THREE.Mesh(GEO.sph,outD);hij.scale.set(.195,.21,.18);hij.position.set(0,1.57,-.035);parts.upper.add(hij);
     const drape=new THREE.Mesh(GEO.box,outD);drape.scale.set(.36,.22,.3);drape.position.y=1.34;parts.upper.add(drape);}
-  else{const pg=new THREE.CylinderGeometry(.165,.175,.11,12);ownGeos.push(pg);const peci=new THREE.Mesh(pg,black);peci.position.y=1.7;peci.rotation.x=.06;parts.upper.add(peci);}
-  const blobGeo=new THREE.CircleGeometry(.36,12);ownGeos.push(blobGeo);
-  const blob=new THREE.Mesh(blobGeo,new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.28,depthWrite:false}));
+  else{const peci=new THREE.Mesh(new THREE.CylinderGeometry(.165,.175,.11,12),black);peci.position.y=1.7;peci.rotation.x=.06;parts.upper.add(peci);}
+  const blob=new THREE.Mesh(new THREE.CircleGeometry(.36,12),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.28,depthWrite:false}));
   blob.rotation.x=-Math.PI/2;scene.add(blob);
   const tag=makeTag();tag.draw(profile.name,100);g.add(tag.sprite);
   const bub=makeTag();bub.sprite.position.y=2.75;bub.sprite.visible=false;g.add(bub.sprite);
   g.position.set(SPAWN.x,0,SPAWN.z);g.rotation.y=Math.PI;
   scene.add(g);
-  const ch={id,group:g,pos:g.position,parts,mats:[skinM,outM,outD],ownGeos,blob,tag,bubble:bub,
+  const ch={id,group:g,pos:g.position,parts,mats:[skinM,outM,outD],blob,tag,bubble:bub,
     name:profile.name,profile,isSelf,isBot,hp:100,anim:'idle',phase:rand(0,7),speed:0,
     target:{x:g.position.x,z:g.position.z,y:0,ry:Math.PI},ry:Math.PI,grounded:true,
     punchT:0,emoteUntil:0,koT:0,lastHurt:-9,lastTagHp:100,lastTagName:profile.name,bubbleUntil:0,lastEmoteT:0,
@@ -1378,12 +1390,8 @@ function makeChar(id,profile,isSelf=false,isBot=false){
 }
 function disposeChar(ch){
   scene.remove(ch.group);scene.remove(ch.blob);
-  ch.tag.tex.dispose();ch.bubble.tex.dispose();
-  ch.tag.sprite.material.dispose();ch.bubble.sprite.material.dispose();
-  ch.blob.material.dispose();
-  ch.ownGeos.forEach(g=>g.dispose());
-  ch.mats.forEach(m=>m.dispose());
-  CHARS.delete(ch.id);
+  ch.group.traverse(o=>{if(o.material&&o.material.map&&o.material.map!==TEX.face&&o.material.map.dispose)o.material.map.dispose();});
+  ch.mats.forEach(m=>m.dispose());CHARS.delete(ch.id);
 }
 function say(ch,text,ttl=4){
   const c=ch.bubble.canvas,g=c.getContext('2d');
@@ -1690,6 +1698,7 @@ function initInput(){
     if(!S.locked&&S.playing&&!S.uiOpen&&!S.chatFocus&&!S.ko&&!IS_TOUCH)openMenu();
   });
   cv.addEventListener('wheel',e=>{e.preventDefault();S.dist=clamp(S.dist+e.deltaY*.004,3,9);$('distRange').value=S.dist*10;},{passive:false});
+  // ---- touch ----
   const joy=$('joy'),knob=$('joyKnob');
   let joyId=null,joyBase=null,lookId=null,lookLast=null,lookTap=null;
   const uiTarget=t=>t.closest&&t.closest('button,input,form,.modal,#chat,#topRight,#vitals,#zoneBanner,#brandChip,#toasts');
@@ -1777,6 +1786,8 @@ function updateSelf(dt,t){
   }
 }
 /* ============================ CAMERA ============================ */
+// Vektor kamera diinisialisasi di boot() setelah pustaka Three.js tersedia.
+let camPos=null,camTgt=null;
 function updateCamera(dt,t){
   let tgt,dist=S.dist,yaw=S.yaw,pitch=S.pitch;
   if(!S.playing){tgt=new THREE.Vector3(self.pos.x,self.pos.y+1.3,self.pos.z);yaw=Math.sin(t*.1)*.5;pitch=.3;dist=7.5;}
@@ -1859,7 +1870,7 @@ function applyRemoteState(data){
     if(c.name!==p.name||c.profile.gender!==p.gender||c.profile.outfit!==p.outfit||c.profile.skin!==p.skin){
       const wasKo=c.anim==='ko';disposeChar(c);c=makeChar(p.id,p,false,false);if(wasKo)c.anim='ko';
     }
-    c.target={x:p.x,p.z,y:p.y||0,ry:p.ry||0};
+    c.target={x:p.x,z:p.z,y:p.y||0,ry:p.ry||0};
     if(p.anim==='ko'&&c.anim!=='ko'){c.anim='ko';c.koT=now();}
     else if(p.anim!=='ko'&&c.anim==='ko'){c.anim='idle';}
     else if(c.anim!=='ko')c.anim=p.anim||'idle';
@@ -1971,7 +1982,9 @@ function rebuildSelf(){
   self=makeChar('self',S.profile,true,false);
   self.pos.copy(pos);self.ry=ry;self.group.rotation.y=ry;
 }
-function foot(state,html){$('authFoot').innerHTML='<span class="pdot '+state+'"></span>'+html;}
+function foot(state,html){
+  $('authFoot').innerHTML='<span class="pdot '+state+'"></span>'+html;
+}
 async function checkBackend(){
   if(!Net.backend){
     foot('off','Mode lokal — tempel URL <b>/exec</b> Apps Script di <b>BACKEND_URL</b> index.html');
@@ -2180,6 +2193,9 @@ async function boot(){
   try{
     console.info('%c🕌 Pesantren Virtual','color:#d9a441;font-weight:bold','· API:',API_URL||'(mode lokal — isi BACKEND_URL)');
     await loadThree();
+    // Inisialisasi semua objek Three.js yang dipakai lintas fungsi setelah CDN siap.
+    _c1=new THREE.Color();_c2=new THREE.Color();
+    camPos=new THREE.Vector3(0,4,34);camTgt=new THREE.Vector3();
     await step(8,'Menyiapkan renderer 3D…');
     initRenderer();initGeo();
     try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);}catch(e){}
@@ -2204,6 +2220,7 @@ async function boot(){
     initDyn();
     loadLook();
     $('gM').classList.toggle('on',S.profile.gender==='m');$('gF').classList.toggle('on',S.profile.gender==='f');
+    [...$('skinRow').children].forEach((x,i)=>x.classList.toggle('on',i===S.profile.skin));
     rebuildSelf();
     setBots(true);
     mmBase=document.createElement('canvas');mmBase.width=620;mmBase.height=500;drawMapBase(mmBase);
